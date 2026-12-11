@@ -122,8 +122,22 @@ function buildPlayers(files){
     var base = fn.replace(/\.[^.]+$/,'');
     var parts = base.split('_');
     var num = parseInt(parts[0],10);
-    var last = titleCase(parts[1]||'');
-    return { file:fn, num:num, last:last, label: last+', '+num, src:'cards/'+fn };
+    // name segments sit between the number and a trailing version tag (e.g. V3)
+    var mid = parts.slice(1);
+    if(mid.length && /^v\d+$/i.test(mid[mid.length-1])) mid = mid.slice(0,-1);
+    var rawLast = mid[0] || '';
+    // a first name glued onto an ALL-CAPS surname, e.g. MASSIEnoah -> Massie (Noah)
+    var firstName = '';
+    var g = rawLast.match(/^([A-Z]{2,})([a-z]+)$/);
+    if(g){ rawLast = g[1]; firstName = titleCase(g[2]); }
+    var last = titleCase(rawLast);
+    // an optional single-letter position tag (D / F / G) that tells two cards apart
+    var pos = '';
+    for(var i=1;i<mid.length;i++){ if(/^[dfg]$/i.test(mid[i])){ pos = mid[i].toUpperCase(); break; } }
+    var disp = last;
+    if(firstName) disp += ' ('+firstName+')';
+    if(pos) disp += ' ('+pos+')';
+    return { file:fn, num:num, last:last, label: disp+', '+num, src:'cards/'+fn };
   }).sort(function(a,b){ var A=a.last.toLowerCase(), B=b.last.toLowerCase(); return A<B?-1:A>B?1:a.num-b.num; });
 }
 /* ========================================================== */
